@@ -5,13 +5,20 @@
 name: Manual PR Publish Trigger
 
 on:
-  pull_request:
+  # pull_request_target is used so that the job also gets a token with write access
+  # for PRs opened from forks. Nothing from the PR is checked out or executed here:
+  # the script below only reads PR metadata and dispatches a workflow of this repository.
+  pull_request_target:
     types: [labeled]
+
+permissions:
+  actions: write
+  contents: read
+  issues: write
+  pull-requests: read
 
 jobs:
   pr-label-trigger:
-    # This job only runs if the event is a label being added to a Pull Request.
-    if: github.event.issue.pull_request
     runs-on: ubuntu-latest
     steps:
       - name: Dispatch build for PR branch
@@ -46,9 +53,10 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: workflow_id,
-              ref: 'main', // The dispatch action must be triggered from a branch that has the workflow file
+              ref: context.payload.repository.default_branch, // The dispatch action must be triggered from a branch that has the workflow file
               inputs: {
-                checkout_ref: prBranch,
+                // refs/pull/N/head also resolves for PRs opened from forks, a plain branch name would not
+                checkout_ref: `refs/pull/${prNumber}/head`,
                 release_channel: releaseChannel
               }
             });
