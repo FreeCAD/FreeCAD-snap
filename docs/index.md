@@ -72,40 +72,16 @@ It is possible to build snaps from any branch of fork of the FreeCAD repository.
        source-branch: hlrThreadrc1
     ```
 1. Save the `snap/snapcraft.yaml` changes to the branch and make Pull Request to FreeCAD-snap.
-1. Ask a maintainer to assign the https://github.com/FreeCAD/FreeCAD-snap/labels/safe%20to%20publish tag to the PR.
-1. Result: the snap should build and output 'Installation Instructions'.
+1. Ask a maintainer to add the `publish-qt5` or `publish-qt6` label to the PR, depending on whether the snap should be built with Qt 5 or Qt 6.
+1. Result: a build is triggered, the label is removed again and a comment on the PR confirms the build and names the `edge/pr<number>` Snap Store channel the snap will be published to. Once the build has finished, install it with `snap install freecad --channel=edge/pr<number>` (or `snap refresh freecad --channel=edge/pr<number>`).
 1. PR should be closed when said experimental snap builds aren't further necessary.
 1. **Important note:** each commit to the branch will need a manual retrigger in order to re-build the snap. See below:
 
 #### Triggering snap re-builds on PRs
 
-As mentioned above, new commits to a branch will not retrigger the rebuilding of a snap. It needs to be done manually.
-1. Open the same `snap/snapcraft.yaml` above
-1. Find the `environment:` block
-1. Add `BUILD_ME: 1` to the end of the block
-1. Push change to the open PR
-1. Note: To retrigger, iterate `BUILD_ME:`.
-    ```yaml
-    environment:
-      LD_LIBRARY_PATH: $SNAP/usr/lib/   $SNAPCRAFT_ARCH_TRIPLET/blas:$SNAP/usr/lib/   $SNAPCRAFT_ARCH_TRIPLET/lapack # numpy
-      LD_PRELOAD: $SNAP/usr/lib/    $SNAPCRAFT_ARCH_TRIPLET/libstubchown.so
-      ...
-      ...
-      ...
-      POVINI: $SNAP/etc/povray/3.7/povray.ini #     Raytracing
-    ```
+As mentioned above, new commits to a branch will not retrigger the rebuilding of a snap. It needs to be done manually: ask a maintainer to add the `publish-qt5` or `publish-qt6` label to the PR again. The label is removed automatically after every triggered build, so it can simply be re-applied after each new push.
 
-    ```yaml
-      environment:
-      LD_LIBRARY_PATH: $SNAP/usr/lib/   $SNAPCRAFT_ARCH_TRIPLET/blas:$SNAP/usr/lib/   $SNAPCRAFT_ARCH_TRIPLET/lapack # numpy
-      LD_PRELOAD: $SNAP/usr/lib/    $SNAPCRAFT_ARCH_TRIPLET/libstubchown.so
-      ...
-      ...
-      ...
-      POVINI: $SNAP/etc/povray/3.7/povray.ini #     Raytracing
-      BUILD_ME: 1
-    ```
-1. When task is complete and no more snap builds are needed, simply close the PR and delete the branch.
+When the task is complete and no more snap builds are needed, simply close the PR and delete the branch.
 
 See example https://github.com/FreeCAD/FreeCAD-snap/pull/44
 
